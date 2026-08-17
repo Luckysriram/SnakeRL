@@ -78,6 +78,39 @@
             font-weight: bold;
         }
 
+        #modeRow {
+            margin-top: 12px;
+            font-size: 13px;
+            color: #aaa;
+            display: flex;
+            gap: 8px;
+            align-items: center;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .modeBtn {
+            background: #222;
+            color: #ddd;
+            border: 1px solid #555;
+            border-radius: 6px;
+            padding: 6px 12px;
+            font-size: 13px;
+            cursor: pointer;
+        }
+
+        .modeBtn.on {
+            background: #00cc55;
+            color: #003318;
+            border-color: #00ff66;
+            font-weight: bold;
+        }
+
+        .turboLbl {
+            cursor: pointer;
+            user-select: none;
+        }
+
     </style>
 
 </head>
@@ -127,10 +160,18 @@
 
     <button id="aiToggle">🤖 Autopilot: OFF</button>
 
+    <div id="modeRow">
+        Agent:
+        <button class="modeBtn on" data-mode="safe">🧠 Neural ~520</button>
+        <button class="modeBtn" data-mode="hamilton">🐍 Perfect 896</button>
+        <label class="turboLbl"><input type="checkbox" id="turboBox"> Turbo</label>
+    </div>
+
 </div>
 
 
 <script src="dqn_agent.js"></script>
+<script src="hamilton_agent.js"></script>
 <script>
 const canvas = document.getElementById("gameCanvas");
 const ctx = canvas.getContext("2d");
@@ -151,6 +192,8 @@ let gameRunning = true;
 let lastUpdate = 0;
 let aiMode = false;
 let aiRestartPending = false;
+let aiAgent = "safe";
+let turbo = false;
 
 const drawCell = (x, y, color, size = gridSize) => {
     ctx.fillStyle = color;
@@ -208,8 +251,10 @@ const draw = () => {
 
 const update = () => {
     if (!gameRunning) return;
-    if (aiMode && window.SnakeDQN) {
-        nextDirection = window.SnakeDQN.nextDirection(snake, food, direction, tileCountX, tileCountY);
+    if (aiMode) {
+        nextDirection = aiAgent === "hamilton"
+            ? window.SnakeHamilton.nextDirection(snake, food, direction, tileCountX, tileCountY)
+            : window.SnakeDQN.safeNextDirection(snake, food, direction, tileCountX, tileCountY);
     }
     direction = nextDirection;
     const head = {
@@ -256,9 +301,10 @@ const handleKeydown = event => {
 };
 
 const gameLoop = timestamp => {
-    if (timestamp - lastUpdate >= speed) {
+    if (timestamp - lastUpdate >= (turbo ? 0 : speed)) {
         lastUpdate = timestamp;
-        update();
+        const steps = turbo ? 200 : 1;   // many steps/frame to watch Perfect fill
+        for (let k = 0; k < steps && gameRunning; k++) update();
     }
     // When autopilot is on, keep the demo going by restarting after a game over.
     if (aiMode && !gameRunning && !aiRestartPending) {
@@ -276,6 +322,21 @@ const setAi = on => {
     if (on && !gameRunning) initGame();
 };
 aiToggleBtn.addEventListener("click", () => setAi(!aiMode));
+
+const turboBox = document.getElementById("turboBox");
+turboBox.addEventListener("change", () => { turbo = turboBox.checked; });
+document.querySelectorAll(".modeBtn").forEach(b => {
+    b.addEventListener("click", () => {
+        document.querySelectorAll(".modeBtn").forEach(x => x.classList.remove("on"));
+        b.classList.add("on");
+        aiAgent = b.dataset.mode;
+        // Perfect mode fills the board (~190k steps) — turn on Turbo so it's watchable.
+        turbo = (aiAgent === "hamilton");
+        turboBox.checked = turbo;
+        setAi(true);
+        initGame();
+    });
+});
 
 document.addEventListener("keydown", handleKeydown);
 requestAnimationFrame(gameLoop);
