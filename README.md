@@ -60,12 +60,14 @@ the snake lays itself down in tight parallel columns to keep its escape route op
 
 ## Play it
 
-**In the browser (no setup):** open [`index.html`](index.html), then click
-**🤖 Autopilot** (or press **P**) to watch the network play. Press P again to take over
-with Arrow keys / WASD.
+**Online (once GitHub Pages is enabled):** `https://<your-username>.github.io/SnakeRL/`
+— the playable game with the AI Autopilot, no download required.
 
-**Live demo:** a self-running arcade version (the network baked in, auto-restarting) can
-be published as a standalone page — see `ml/README.md` for the exporter that builds it.
+**Locally (no setup):** open [`index.html`](index.html), then click **🤖 Autopilot**
+(or press **P**) to watch the network play. Press P again to take over with Arrow keys / WASD.
+
+**Standalone arcade page:** open [`play.html`](play.html) — a self-running version with the
+network baked in that plays on its own and auto-restarts, showing its live move decisions.
 
 ## Train it yourself
 
