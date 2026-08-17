@@ -1,0 +1,27 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+env/
+
+# Large training checkpoints (regenerate via training).
+# The deployed DQN (ml/model.pt, ~80KB) is intentionally committed.
+ppo_model.pt
+ppo_hybrid.pt
+ppo_hybrid_ckpt*.pt
+smoke*.pt
+resume_smoke.pt
+
+# Temp / preview scratch
+_preview_*.html
+_states.json
+_check.js
+_playtest.js
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/

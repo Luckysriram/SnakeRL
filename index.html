@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Snake Game</title>
+
+    <style>
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            background: #111;
+            color: white;
+            font-family: Arial, sans-serif;
+
+            display: flex;
+            justify-content: center;
+            align-items: center;
+
+            min-height: 100vh;
+        }
+
+        .game-container {
+            text-align: center;
+        }
+
+        h1 {
+            margin-bottom: 10px;
+        }
+
+        .score {
+            font-size: 20px;
+            margin-bottom: 15px;
+        }
+
+        canvas {
+            background: #050505;
+            border: 2px solid #444;
+
+            display: block;
+
+            image-rendering: pixelated;
+        }
+
+        .instructions {
+            margin-top: 15px;
+            color: #aaa;
+            font-size: 14px;
+        }
+
+        .game-over {
+            margin-top: 10px;
+            color: #ff4444;
+            font-size: 20px;
+            font-weight: bold;
+        }
+
+        button#aiToggle {
+            margin-top: 15px;
+            background: #222;
+            color: #fff;
+            border: 1px solid #555;
+            border-radius: 6px;
+            padding: 8px 16px;
+            font-size: 14px;
+            cursor: pointer;
+        }
+
+        button#aiToggle.on {
+            background: #00cc55;
+            color: #003318;
+            border-color: #00ff66;
+            font-weight: bold;
+        }
+
+    </style>
+
+</head>
+
+
+<body>
+
+<div class="game-container">
+
+    <h1>🐍 Snake</h1>
+
+    <div class="score">
+
+        Score:
+        <span id="score">0</span>
+
+        &nbsp;&nbsp;|&nbsp;&nbsp;
+
+        High Score:
+        <span id="highScore">0</span>
+
+    </div>
+
+
+    <canvas
+        id="gameCanvas"
+        width="600"
+        height="600">
+    </canvas>
+
+
+    <div
+        id="gameOver"
+        class="game-over">
+    </div>
+
+
+    <div class="instructions">
+
+        Arrow Keys / WASD to move
+        ·
+        Space to restart
+        ·
+        P for Autopilot
+
+    </div>
+
+    <button id="aiToggle">🤖 Autopilot: OFF</button>
+
+</div>
+
+
+<script src="dqn_agent.js"></script>
+<script>
+const canvas = document.getElementById("gameCanvas");
+const ctx = canvas.getContext("2d");
+const scoreElement = document.getElementById("score");
+const highScoreElement = document.getElementById("highScore");
+const gameOverElement = document.getElementById("gameOver");
+const gridSize = 20;
+const tileCountX = canvas.width / gridSize;
+const tileCountY = canvas.height / gridSize;
+const speed = 100;
+let snake;
+let food;
+let direction;
+let nextDirection;
+let score = 0;
+let highScore = parseInt(localStorage.getItem("snakeHighScore"), 10) || 0;
+let gameRunning = true;
+let lastUpdate = 0;
+let aiMode = false;
+let aiRestartPending = false;
+
+const drawCell = (x, y, color, size = gridSize) => {
+    ctx.fillStyle = color;
+    ctx.fillRect(x * gridSize, y * gridSize, size, size);
+};
+
+const randomCell = () => ({ x: Math.floor(Math.random() * tileCountX), y: Math.floor(Math.random() * tileCountY) });
+
+const wrap = (value, max) => (value + max) % max;
+
+const updateHighScore = () => {
+    if (score <= highScore) return;
+    highScore = score;
+    localStorage.setItem("snakeHighScore", highScore);
+    highScoreElement.textContent = highScore;
+};
+
+const spawnFood = () => {
+    do {
+        food = randomCell();
+    } while (snake.some(segment => segment.x === food.x && segment.y === food.y));
+};
+
+const initGame = () => {
+    snake = [
+        { x: 15, y: 15 },
+        { x: 14, y: 15 },
+        { x: 13, y: 15 },
+        { x: 12, y: 15 }
+    ];
+    direction = { x: 1, y: 0 };
+    nextDirection = { x: 1, y: 0 };
+    score = 0;
+    gameRunning = true;
+    gameOverElement.textContent = "";
+    scoreElement.textContent = score;
+    highScoreElement.textContent = highScore;
+    spawnFood();
+    draw();
+};
+
+const endGame = () => {
+    gameRunning = false;
+    gameOverElement.textContent = "GAME OVER — Press SPACE to restart";
+};
+
+const draw = () => {
+    ctx.fillStyle = "#050505";
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    drawCell(food.x, food.y, "#ff2020");
+    snake.forEach((segment, index) => {
+        drawCell(segment.x, segment.y, index === 0 ? "#00ff66" : "#00cc55", gridSize - 1);
+    });
+};
+
+const update = () => {
+    if (!gameRunning) return;
+    if (aiMode && window.SnakeDQN) {
+        nextDirection = window.SnakeDQN.nextDirection(snake, food, direction, tileCountX, tileCountY);
+    }
+    direction = nextDirection;
+    const head = {
+        x: wrap(snake[0].x + direction.x, tileCountX),
+        y: wrap(snake[0].y + direction.y, tileCountY)
+    };
+    // The tail vacates its cell this step (unless we're about to eat), so moving
+    // into the current tail cell is legal — the correct Snake rule.
+    const willEat = head.x === food.x && head.y === food.y;
+    const body = willEat ? snake : snake.slice(0, -1);
+    if (body.some(segment => segment.x === head.x && segment.y === head.y)) {
+        endGame();
+        return;
+    }
+    snake.unshift(head);
+    if (head.x === food.x && head.y === food.y) {
+        score += 1;
+        scoreElement.textContent = score;
+        updateHighScore();
+        spawnFood();
+    } else {
+        snake.pop();
+    }
+    draw();
+};
+
+const handleKeydown = event => {
+    const key = event.key.toLowerCase();
+    if (key === "p") {
+        setAi(!aiMode);
+        return;
+    }
+    if (key === " " && !gameRunning) {
+        initGame();
+        return;
+    }
+    const controls = ["arrowup", "arrowdown", "arrowleft", "arrowright", "w", "a", "s", "d"];
+    if (!controls.includes(key)) return;
+    event.preventDefault();
+    if ((key === "arrowup" || key === "w") && direction.y !== 1) nextDirection = { x: 0, y: -1 };
+    if ((key === "arrowdown" || key === "s") && direction.y !== -1) nextDirection = { x: 0, y: 1 };
+    if ((key === "arrowleft" || key === "a") && direction.x !== 1) nextDirection = { x: -1, y: 0 };
+    if ((key === "arrowright" || key === "d") && direction.x !== -1) nextDirection = { x: 1, y: 0 };
+};
+
+const gameLoop = timestamp => {
+    if (timestamp - lastUpdate >= speed) {
+        lastUpdate = timestamp;
+        update();
+    }
+    // When autopilot is on, keep the demo going by restarting after a game over.
+    if (aiMode && !gameRunning && !aiRestartPending) {
+        aiRestartPending = true;
+        setTimeout(() => { aiRestartPending = false; if (aiMode) initGame(); }, 1200);
+    }
+    requestAnimationFrame(gameLoop);
+};
+
+const aiToggleBtn = document.getElementById("aiToggle");
+const setAi = on => {
+    aiMode = on;
+    aiToggleBtn.textContent = `🤖 Autopilot: ${on ? "ON" : "OFF"}`;
+    aiToggleBtn.classList.toggle("on", on);
+    if (on && !gameRunning) initGame();
+};
+aiToggleBtn.addEventListener("click", () => setAi(!aiMode));
+
+document.addEventListener("keydown", handleKeydown);
+requestAnimationFrame(gameLoop);
+initGame();
+</script>
+
+</body>
+
+</html>
