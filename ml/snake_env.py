@@ -40,11 +40,15 @@ def _turn_left(d):
 
 class SnakeEnv:
     def __init__(self, width=GRID_W, height=GRID_H, seed=None,
-                 shaping=True, max_steps_without_food=None, obs_mode="vector"):
+                 shaping=True, max_steps_without_food=None, obs_mode="vector",
+                 hunger_leash=True):
         self.w = width
         self.h = height
         self.shaping = shaping
         self.obs_mode = obs_mode   # "vector" (DQN) or "grid" (PPO+CNN)
+        # length-scaled anti-circling timeout; disable for browser-equivalent
+        # eval or agents (e.g. Hamiltonian) that legitimately take long paths.
+        self.hunger_leash = hunger_leash
         # anti-loop: cap wandering (scaled by board size). Reset every time we eat.
         self.max_no_food = max_steps_without_food or (self.w * self.h)
         self.rng = np.random.default_rng(seed)
@@ -206,10 +210,11 @@ class SnakeEnv:
         self.steps += 1
         # length-scaled hunger leash: short early (kills pointless circling on the
         # toroidal board), grows as the snake needs more room, capped at board size.
-        leash = min(self.max_no_food, 120 + 40 * len(self.snake))
-        if self.steps_since_food >= leash:
-            self.done = True                       # starved / looping
-            reward -= 5.0
+        if self.hunger_leash:
+            leash = min(self.max_no_food, 120 + 40 * len(self.snake))
+            if self.steps_since_food >= leash:
+                self.done = True                   # starved / looping
+                reward -= 5.0
 
         return self._get_state(), reward, self.done, {"score": self.score}
 

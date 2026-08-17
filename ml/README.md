@@ -17,7 +17,8 @@ play it, and a non-learning BFS baseline as a benchmark ceiling.
 | `snake_env.py` | Headless game + 11-feature engineered state. Run directly for a random-agent smoke test. |
 | `bfs_agent.py` | BFS-to-food + flood-fill safety. **Non-ML baseline / ceiling.** |
 | `dqn.py`       | Double-DQN agent (small MLP, replay, target net). Train and eval. |
-| `safe_dqn.py`  | **Safety-layer hybrid** — DQN preference + flood-fill tail-reachability veto. **The deployed agent (~520).** |
+| `safe_dqn.py`  | **Safety-layer hybrid** — DQN preference + flood-fill tail-reachability veto. **Deployed "Neural" mode (~520).** |
+| `hamilton.py`  | Hamiltonian cycle + greedy shortcuts. **Solves the board (896). Deployed "Perfect" mode.** |
 
 ## Setup
 

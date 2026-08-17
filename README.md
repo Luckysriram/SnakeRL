@@ -34,8 +34,9 @@ Greedy evaluation, 30–50 games each:
 | DQN v2 — global flood-fill (13 feat) | 39.0 | 70 | one "free space" number |
 | DQN v3 — directional flood-fill (15 feat) | 125.1 | 175 | the learned agent |
 | Hybrid PPO + CNN | 14.2 | 53 | learned from raw board; plateaued |
-| **Safe-DQN — DQN + flood-fill safety layer** ⭐ | **~520** | 534 | **the deployed agent** |
-| BFS + flood-fill (non-ML) | 842.4 | 896 | the ceiling to chase |
+| **Safe-DQN — DQN + flood-fill safety layer** ⭐ | **~520** | 534 | **deployed (Neural mode)** |
+| BFS + flood-fill (non-ML) | 842.4 | 896 | classical baseline |
+| **Hamiltonian + shortcuts (non-ML)** ⭐ | **896.0** | 896 | **fills the board — deployed (Perfect mode)** |
 
 **Key findings:**
 - A well-engineered 15-feature representation (DQN) decisively beat a from-scratch pixel
@@ -69,8 +70,9 @@ the snake lays itself down in tight parallel columns to keep its escape route op
 ## Play it
 
 **In the browser (no setup):** open [`index.html`](index.html), then click
-**🤖 Autopilot** (or press **P**) to watch the network play. Press P again to take over
-with Arrow keys / WASD.
+**🤖 Autopilot** (or press **P**) to watch it play. Two agent modes:
+**🧠 Neural** (the Safe-DQN, ~520) and **🐍 Perfect** (the Hamiltonian solver — tick
+**Turbo** to watch it fill the whole board). Press P again to take over with Arrow keys / WASD.
 
 **Live demo:** a self-running arcade version (the network baked in, auto-restarting) can
 be published as a standalone page — see `ml/README.md` for the exporter that builds it.
@@ -118,9 +120,9 @@ python ppo_hybrid.py train   # CNN + engineered features on the raw board
 3. ✅ BFS + flood-fill baseline (the ceiling)
 4. ✅ PPO + CNN (pixel and hybrid) — built; plateaued below the DQN
 5. ✅ Export the trained net to the browser (Autopilot)
-6. ✅ Safety-layer hybrid — DQN + flood-fill veto (~520, the deployed agent)
-7. ⬜ Entropy-annealed PPO — a real attempt to beat the DQN end-to-end
-8. ⬜ Hamiltonian-cycle fallback to push the hybrid toward the ceiling
+6. ✅ Safety-layer hybrid — DQN + flood-fill veto (~520, "Neural" mode)
+7. ✅ Hamiltonian cycle + shortcuts — solves the board (896, "Perfect" mode)
+8. ⬜ Entropy-annealed PPO — a real attempt to beat the DQN end-to-end
 9. ⬜ Self-play speed-up: vectorized env, early-exit flood-fill
 
 See [`ml/README.md`](ml/README.md) for the full technical write-up.
