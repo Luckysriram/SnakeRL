@@ -88,4 +88,3 @@ The JS port was numerically verified against PyTorch (0 action mismatches over
 4. ✅ Flood-fill "reachable free space" reward (directional) — DQN v3, mean 125
 5. ✅ PPO + CNN on the raw grid — built & trained; plateaued below the DQN
 6. ✅ Export weights → run live in `index.html` (pure-JS agent, Autopilot toggle)
-```
