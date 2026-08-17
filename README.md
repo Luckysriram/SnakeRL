@@ -16,6 +16,8 @@ The game is a browser Snake ([`index.html`](index.html)) on a **30×30 toroidal 
 (walls wrap; the only way to die is to hit yourself). The project trains agents to play
 it and deploys the best one back into the browser.
 
+https://luckysriram.github.io/SnakeRL/
+
 - **Best agent:** a **Double-DQN** on a 15-feature engineered state → **greedy mean ≈ 125** (max 175).
 - **Non-ML ceiling:** a BFS + flood-fill baseline → mean ≈ 842 (near the ~896 theoretical max).
 - **Deployed:** the trained network is ported to dependency-free JavaScript
