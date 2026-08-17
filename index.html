@@ -209,7 +209,8 @@ const draw = () => {
 const update = () => {
     if (!gameRunning) return;
     if (aiMode && window.SnakeDQN) {
-        nextDirection = window.SnakeDQN.nextDirection(snake, food, direction, tileCountX, tileCountY);
+        // safety-layer hybrid: DQN preference, flood-fill veto of self-trapping moves
+        nextDirection = window.SnakeDQN.safeNextDirection(snake, food, direction, tileCountX, tileCountY);
     }
     direction = nextDirection;
     const head = {
